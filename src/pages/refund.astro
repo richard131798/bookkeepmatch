@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RefundPolicy from '@mf/core/legal/RefundPolicy.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title="Affiliate Disclosure & Terms | BookkeepMatch"
+  description="Editorial affiliate disclosure and third-party billing terms for free bookkeeping cost comparisons on BookkeepMatch."
+>
+  <RefundPolicy site={SITE} />
+</BaseLayout>

@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COMPARISONS, type ComparisonSpec } from '../../data/comparisons';
+import { getProviderBySlug } from '../../data/providers';
+import { SITE } from '../../config/site';
+
+export function getStaticPaths() {
+  return COMPARISONS.map((comparison) => ({
+    params: { slug: comparison.slug },
+    props: { comparison },
+  }));
+}
+
+interface Props {
+  comparison: ComparisonSpec;
+}
+
+const { comparison } = Astro.props;
+const providerA = getProviderBySlug(comparison.providerASlug)!;
+const providerB = getProviderBySlug(comparison.providerBSlug)!;
+const winner = getProviderBySlug(comparison.winnerSlug)!;
+
+const ledgerDeepLink = `/?entity=${comparison.presetEntity}&expenses=${comparison.presetExpenses}&tax=${comparison.presetTax}&payroll=${comparison.presetPayroll}#ledger`;
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Comparisons', item: `${SITE.url}/compare/` },
+    { '@type': 'ListItem', position: 3, name: comparison.title, item: `${SITE.url}/compare/${comparison.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: comparison.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={comparison.metaTitle}
+  description={comparison.metaDesc}
+  jsonLd={[breadcrumbLd, faqLd]}
+>
+  <article class="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-8">
+    <nav aria-label="Breadcrumb" class="font-mono text-xs flex items-center gap-2" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Ledger</a>
+      <span>/</span>
+      <a href="/compare/" class="hover:underline">Compare</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{providerA.shortName} vs {providerB.shortName}</span>
+    </nav>
+
+    <!-- Winner-First Answer Box -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start border-b pb-7" style="border-color:var(--border)">
+      <div class="lg:col-span-8 space-y-3">
+        <div class="font-mono text-xs uppercase tracking-wider font-bold" style="color:var(--positive)">{comparison.eyebrow}</div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight" style="color:var(--ink)">{comparison.title}</h1>
+        <div class="border-l-4 pl-4 py-1" style="border-color:#9FE870;background:#F3FAE9">
+          <div class="font-mono text-[11px] font-bold uppercase" style="color:var(--ink)">2026 Quick Verdict</div>
+          <p class="mt-1 text-sm leading-relaxed" style="color:var(--ink-body)">{comparison.quickAnswer}</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 border-2 p-5 space-y-3" style="background:var(--surface);border-color:var(--ink)">
+        <div class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 inline-block" style="background:var(--ink);color:var(--accent)">
+          Ledger Winner: {winner.name}
+        </div>
+        <div class="font-mono text-sm font-bold" style="color:var(--ink)">{comparison.annualDeltaSummary}</div>
+        <div class="space-y-2 pt-2">
+          <a
+            href={winner.affiliateSlug ? `/api/go?p=${winner.affiliateSlug}&pos=compare_winner` : '/api/go?p=xendoo&pos=compare_winner_alt'}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="ui-btn-primary block text-center py-2.5 px-4 text-xs sm:text-sm"
+          >
+            {winner.affiliateSlug ? winner.ctaLabel : 'Check Xendoo Monthly Plans →'}
+          </a>
+          <a href={ledgerDeepLink} class="ui-btn-secondary block text-center py-2 px-4 font-mono text-xs">
+            Open This Preset in Live Ledger →
+          </a>
+        </div>
+        <p class="font-mono text-[10px]" style="color:var(--muted)">
+          FTC Disclosure: Outbound partner links may earn a commission at no extra cost to you.
+        </p>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Decision Matrix -->
+    <section class="space-y-3">
+      <h2 class="text-xl font-black" style="color:var(--ink)">Side-by-Side Fee &amp; Feature Matrix</h2>
+      <div class="ledger-panel overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+              <th class="py-3 px-4">Criterion</th>
+              <th class="py-3 px-4">{providerA.name}</th>
+              <th class="py-3 px-4">{providerB.name}</th>
+              <th class="py-3 px-4">Edge</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            {comparison.decisionMatrix.map((row) => (
+              <tr>
+                <td class="py-3 px-4 font-bold" style="color:var(--ink)">{row.criterion}</td>
+                <td class="py-3 px-4 font-mono text-xs" style="color:var(--ink-body)">{row.aValue}</td>
+                <td class="py-3 px-4 font-mono text-xs" style="color:var(--ink-body)">{row.bValue}</td>
+                <td class="py-3 px-4 font-mono text-xs font-bold" style="color:var(--positive)">{row.edge}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Deep Analysis Sections -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {comparison.deepAnalysis.map((sec) => (
+        <div class="ledger-panel p-5 space-y-2">
+          <h2 class="text-base sm:text-lg font-black" style="color:var(--ink)">{sec.heading}</h2>
+          <p class="text-sm leading-relaxed" style="color:var(--ink-body)">{sec.body}</p>
+        </div>
+      ))}
+    </section>
+
+    <!-- Who Should Skip Both -->
+    <section class="ledger-panel p-5 space-y-2" style="border-color:#A72027">
+      <div class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--danger-ink)">When to Walk Away</div>
+      <h2 class="text-lg font-black" style="color:var(--ink)">Who Should Skip Both {providerA.shortName} and {providerB.shortName}</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--ink-body)">{comparison.whoShouldSkipBoth}</p>
+    </section>
+
+    <!-- Provider Deep Links & FAQs -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="ledger-panel p-5 space-y-2">
+        <div class="font-mono text-[10px] uppercase font-bold" style="color:var(--muted)">Provider A Teardown</div>
+        <h3 class="text-base font-black" style="color:var(--ink)">{providerA.name}</h3>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)">{providerA.bestFor}</p>
+        <a href={`/providers/${providerA.slug}/`} class="inline-block font-mono text-xs font-bold underline pt-1" style="color:var(--ink)">
+          Inspect {providerA.shortName} fee breakdown →
+        </a>
+      </div>
+      <div class="ledger-panel p-5 space-y-2">
+        <div class="font-mono text-[10px] uppercase font-bold" style="color:var(--muted)">Provider B Teardown</div>
+        <h3 class="text-base font-black" style="color:var(--ink)">{providerB.name}</h3>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)">{providerB.bestFor}</p>
+        <a href={`/providers/${providerB.slug}/`} class="inline-block font-mono text-xs font-bold underline pt-1" style="color:var(--ink)">
+          Inspect {providerB.shortName} fee breakdown →
+        </a>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-black" style="color:var(--ink)">Frequently Asked Questions</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {comparison.faqs.map((f) => (
+          <div class="ledger-panel p-4 space-y-1.5">
+            <h3 class="text-sm font-black" style="color:var(--ink)">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

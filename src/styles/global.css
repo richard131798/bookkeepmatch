@@ -1,0 +1,161 @@
+@import "tailwindcss";
+@source "../../node_modules/@mf/core/src/admin";
+@source "../../node_modules/@mf/core/src/legal";
+
+@layer base {
+  :root {
+    --bg: #F7F9F5;
+    --surface: #FFFFFF;
+    --surface-alt: #EDF2E9;
+    --ink: #163300;
+    --ink-body: #2C3E22;
+    --muted: #526348;
+    --accent: #9FE870;
+    --accent-hover: #8AD957;
+    --accent-ink: #163300;
+    --positive: #1F6E2C;
+    --warning-bg: #FFF9E6;
+    --warning-ink: #7A4B00;
+    --danger-ink: #A72027;
+    --border: #D5DDD0;
+    --border-strong: #163300;
+    --radius: 2px;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Backwards-compatible aliases */
+    --bg-ivory: var(--bg);
+    --bg-paper: var(--surface);
+    --ink-primary: var(--ink);
+    --ink-muted: var(--muted);
+    --accent-sage: var(--accent);
+    --accent-gold: var(--accent);
+    --border-warm: var(--border);
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    font-feature-settings: "calt" 1;
+  }
+
+  h1, h2, h3, .font-display, .font-serif-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .tabular-nums, .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.ledger-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.ledger-rule {
+  border-color: var(--border);
+}
+
+.ui-card, .paper-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.ui-card:hover, .paper-card:hover {
+  border-color: var(--ink);
+}
+
+.ui-btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  font-weight: 700;
+  transition: background-color 150ms ease, transform 150ms var(--ease-spring);
+}
+
+.ui-btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.ui-btn-primary:active {
+  transform: scale(0.985);
+}
+
+.ui-btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-weight: 600;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ui-btn-secondary:hover {
+  border-color: var(--ink);
+  background: var(--surface-alt);
+}
+
+.seg-group {
+  display: flex;
+  flex-wrap: nowrap;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.seg-btn {
+  flex: 1 1 0%;
+  padding: 0.45rem 0.55rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+  text-align: center;
+}
+
+.seg-btn:last-child {
+  border-right: none;
+}
+
+.seg-btn:hover {
+  color: var(--ink);
+  background: var(--surface-alt);
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.spring-press {
+  transition: transform 180ms var(--ease-spring), background-color 150ms ease;
+}
+
+.spring-press:active {
+  transform: scale(0.98);
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media print {
+  header, footer, nav, .no-print, button, select {
+    display: none !important;
+  }
+  html, body {
+    background: #FFFFFF !important;
+    color: #163300 !important;
+  }
+}

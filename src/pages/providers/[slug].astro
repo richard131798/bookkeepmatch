@@ -1,0 +1,247 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PROVIDERS, type ProviderSpec } from '../../data/providers';
+import { COMPARISONS } from '../../data/comparisons';
+import { SITE } from '../../config/site';
+
+export function getStaticPaths() {
+  return PROVIDERS.map((provider) => ({
+    params: { slug: provider.slug },
+    props: { provider },
+  }));
+}
+
+interface Props {
+  provider: ProviderSpec;
+}
+
+const { provider } = Astro.props;
+const fmt = (n: number) => `$${n.toLocaleString('en-US')}`;
+
+const relatedComparisons = COMPARISONS.filter(
+  (c) => c.providerASlug === provider.slug || c.providerBSlug === provider.slug
+);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Providers', item: `${SITE.url}/providers/` },
+    { '@type': 'ListItem', position: 3, name: provider.name, item: `${SITE.url}/providers/${provider.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: provider.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const scorpAnnualMid = provider.monthlyBase['20k_75k'] * 12 + provider.taxAddonAnnual.scorp;
+const smllcAnnualLow = provider.monthlyBase.under20k * 12 + provider.taxAddonAnnual.smllc;
+---
+
+<BaseLayout
+  title={`${provider.shortName} 2026 Pricing & Fees | BookkeepMatch`}
+  description={`${provider.name} 2026 true annual bookkeeping cost: ${fmt(provider.monthlyBase.under20k)}–${fmt(provider.monthlyBase['75k_200k'])}/mo, tax add-ons, catch-up fees, and ${provider.softwareLockIn.toLowerCase()} software lock-in.`}
+  jsonLd={[breadcrumbLd, faqLd]}
+>
+  <article class="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-8">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="font-mono text-xs flex items-center gap-2" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Ledger</a>
+      <span>/</span>
+      <a href="/providers/" class="hover:underline">Providers</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{provider.name}</span>
+    </nav>
+
+    <!-- Answer-First Hero Band -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start border-b pb-7" style="border-color:var(--border)">
+      <div class="lg:col-span-8 space-y-3">
+        <div class="font-mono text-xs uppercase tracking-wider font-bold" style="color:var(--positive)">
+          2026 Fee &amp; Tax-Prep Teardown
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight" style="color:var(--ink)">
+          {provider.name}: True Annual Cost &amp; Lock-In Audit
+        </h1>
+        <p class="text-sm sm:text-base leading-relaxed" style="color:var(--ink-body)">
+          {provider.editorialSummary}
+        </p>
+      </div>
+
+      <div class="lg:col-span-4 border-2 p-5 space-y-3" style="background:var(--surface);border-color:var(--ink)">
+        <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--muted)">
+          Modeled Annual Snapshot
+        </div>
+        <div class="grid grid-cols-2 gap-3 font-mono border-y py-3" style="border-color:var(--border)">
+          <div>
+            <div class="text-[10px] uppercase" style="color:var(--muted)">SMLLC &lt;$20K</div>
+            <div class="text-lg font-bold" style="color:var(--ink)">{fmt(smllcAnnualLow)}/yr</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase" style="color:var(--muted)">S-Corp Mid</div>
+            <div class="text-lg font-bold" style="color:var(--ink)">{fmt(scorpAnnualMid)}/yr</div>
+          </div>
+        </div>
+        <div class="text-xs space-y-1" style="color:var(--muted)">
+          <div><strong style="color:var(--ink)">Basis:</strong> {provider.accountingBasis}</div>
+          <div><strong style="color:var(--ink)">Lock-In:</strong> {provider.softwareLockIn}</div>
+          <div><strong style="color:var(--ink)">Catch-Up:</strong> {provider.catchUpRate}</div>
+        </div>
+        {provider.affiliateSlug ? (
+          <a
+            href={`/api/go?p=${provider.affiliateSlug}&pos=provider_hero`}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="ui-btn-primary block text-center py-2.5 px-4 text-xs sm:text-sm"
+          >
+            {provider.ctaLabel}
+          </a>
+        ) : (
+          <a
+            href="/api/go?p=xendoo&pos=provider_alt_hero"
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="ui-btn-primary block text-center py-2.5 px-4 text-xs sm:text-sm"
+          >
+            Compare vs Xendoo All-In →
+          </a>
+        )}
+        <p class="font-mono text-[10px] leading-snug" style="color:var(--muted)">
+          FTC Disclosure: Partner links may earn a commission at zero extra cost to you.
+        </p>
+      </div>
+    </div>
+
+    <!-- Full 2026 Fee Schedule Table -->
+    <section class="space-y-3">
+      <h2 class="text-xl font-black tracking-tight" style="color:var(--ink)">2026 Published Tier &amp; Add-On Schedule</h2>
+      <div class="ledger-panel overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+              <th class="py-2.5 px-4">Fee Component</th>
+              <th class="py-2.5 px-4">Entry / SMLLC</th>
+              <th class="py-2.5 px-4">Mid / S-Corp</th>
+              <th class="py-2.5 px-4">Scale / Multi-Member</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y font-mono" style="border-color:var(--border)">
+            <tr>
+              <td class="py-3 px-4 font-sans font-bold" style="color:var(--ink)">Monthly Bookkeeping Base</td>
+              <td class="py-3 px-4">{fmt(provider.monthlyBase.under20k)}/mo ({fmt(provider.monthlyBase.under20k * 12)}/yr)</td>
+              <td class="py-3 px-4">{fmt(provider.monthlyBase['20k_75k'])}/mo ({fmt(provider.monthlyBase['20k_75k'] * 12)}/yr)</td>
+              <td class="py-3 px-4">{fmt(provider.monthlyBase['75k_200k'])}/mo ({fmt(provider.monthlyBase['75k_200k'] * 12)}/yr)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-sans font-bold" style="color:var(--ink)">Annual Tax Return Add-On</td>
+              <td class="py-3 px-4">{fmt(provider.taxAddonAnnual.smllc)}/yr</td>
+              <td class="py-3 px-4">{fmt(provider.taxAddonAnnual.scorp)}/yr</td>
+              <td class="py-3 px-4">{fmt(provider.taxAddonAnnual.multi)}/yr</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-sans font-bold" style="color:var(--ink)">W-2 Payroll Add-On</td>
+              <td class="py-3 px-4" colspan="3">{fmt(provider.payrollAddonAnnual)}/yr modeled for 1–10 W-2 employees · {provider.softwareNote}</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-sans font-bold" style="color:var(--ink)">Catch-Up &amp; Lock-In</td>
+              <td class="py-3 px-4 font-sans" colspan="3">
+                <strong style="color:var(--ink)">{provider.catchUpRate}:</strong> {provider.catchUpWarning} — {provider.softwareLockInDetail}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pricing Notes -->
+    <section class="ledger-panel p-5 sm:p-6 space-y-3">
+      <h2 class="text-lg font-black" style="color:var(--ink)">Key Pricing Mechanics to Watch</h2>
+      <ul class="space-y-2 text-sm leading-relaxed" style="color:var(--ink-body)">
+        {provider.pricingBreakdownNotes.map((note) => (
+          <li class="flex gap-2.5">
+            <span class="font-mono font-bold" style="color:var(--positive)">→</span>
+            <span>{note}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Who Should Buy vs Who Should Skip -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="ledger-panel p-5 space-y-3">
+        <div class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--positive)">Best Fit</div>
+        <h2 class="text-lg font-black" style="color:var(--ink)">Who Should Hire {provider.name}</h2>
+        <ul class="space-y-2 text-sm leading-relaxed" style="color:var(--ink-body)">
+          {provider.whoShouldBuy.map((item) => (
+            <li class="flex gap-2">
+              <span class="font-mono font-bold" style="color:var(--positive)">+</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="ledger-panel p-5 space-y-3" style="border-color:#A72027">
+        <div class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--danger-ink)">When to Walk Away</div>
+        <h2 class="text-lg font-black" style="color:var(--ink)">Who Should Skip {provider.name}</h2>
+        <ul class="space-y-2 text-sm leading-relaxed" style="color:var(--ink-body)">
+          {provider.whoShouldSkip.map((item) => (
+            <li class="flex gap-2">
+              <span class="font-mono font-bold" style="color:var(--danger-ink)">×</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Onboarding & Migration Checklist -->
+    <section class="ledger-panel p-5 sm:p-6 space-y-3">
+      <h2 class="text-lg font-black" style="color:var(--ink)">Pre-Onboarding Verification Checklist</h2>
+      <ol class="space-y-2 text-sm leading-relaxed" style="color:var(--ink-body)">
+        {provider.migrationChecklist.map((step, i) => (
+          <li class="flex gap-2.5">
+            <span class="font-mono font-bold" style="color:var(--ink)">0{i + 1}.</span>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- Related Head-to-Head Comparisons -->
+    {relatedComparisons.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-lg font-black" style="color:var(--ink)">Head-to-Head Verdicts Featuring {provider.name}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {relatedComparisons.map((c) => (
+            <a href={`/compare/${c.slug}/`} class="ledger-panel p-4 block hover:border-[#163300] transition">
+              <div class="font-mono text-[10px] uppercase font-bold" style="color:var(--muted)">{c.eyebrow}</div>
+              <div class="mt-1 text-sm font-black" style="color:var(--ink)">{c.title}</div>
+              <div class="mt-2 font-mono text-[11px] font-bold" style="color:var(--positive)">{c.annualDeltaSummary}</div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- FAQs -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-black" style="color:var(--ink)">{provider.name} Pricing &amp; Tax FAQs</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {provider.faqs.map((f) => (
+          <div class="ledger-panel p-4 space-y-1.5">
+            <h3 class="text-sm font-black" style="color:var(--ink)">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

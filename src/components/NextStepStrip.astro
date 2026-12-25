@@ -1,0 +1,101 @@
+---
+import { SITE } from '../config/site';
+
+export interface NextStepItem {
+  href: string;
+  label: string;
+  title: string;
+  desc: string;
+}
+
+interface Props {
+  items?: NextStepItem[];
+  currentPath?: string;
+  hide?: boolean;
+}
+
+const { items, currentPath = Astro.url.pathname, hide = false } = Astro.props;
+const norm = (p: string) => {
+  const clean = String(p || '/').split(/[?#]/)[0].replace(/\/index\.html$/i, '/').replace(/\.html$/i, '').replace(/\/+$/, '');
+  return clean || '/';
+};
+const cur = norm(currentPath);
+
+const skipRe = /^\/(admin|404|about|privacy|terms|refund|contact)(\/|$)/i;
+const hidden = hide || skipRe.test(cur);
+
+const defaultItems: NextStepItem[] = [
+  {
+    href: '/#ledger',
+    label: 'Cost Ledger',
+    title: 'Run True Annual Bookkeeping Cost Matcher',
+    desc: 'Model 12-month bookkeeping, 1120-S or Schedule C tax prep, and payroll across 8 US providers.',
+  },
+  {
+    href: '/compare/best-bench-bookkeeping-alternatives/',
+    label: 'Bench Exit Guide',
+    title: 'Best Bench Bookkeeping Alternatives',
+    desc: 'Compare QBO/Xero ownership, tax bundles, and migration costs for former Bench clients.',
+  },
+  {
+    href: '/scenarios/solo-scorp-bookkeeping-and-1120s/',
+    label: 'S-Corp Playbook',
+    title: 'Solo S-Corp Bookkeeping & 1120-S Stack',
+    desc: 'Avoid paying $6,000+ a year by matching monthly books, Gusto payroll, and Form 1120-S.',
+  },
+];
+
+const source = Array.isArray(items) && items.length ? items : defaultItems;
+const seen = new Set<string>();
+const visible = source
+  .filter((it) => {
+    const h = norm(it.href);
+    if (!it.href || h === cur || seen.has(h) || skipRe.test(h)) return false;
+    seen.add(h);
+    return true;
+  })
+  .slice(0, 3);
+---
+
+{!hidden && visible.length > 0 && (
+  <aside
+    aria-label="Recommended next steps"
+    class="next-steps-strip embed-hide no-print print:hidden border-t py-8"
+    style="border-color:var(--border);background:var(--surface-alt)"
+  >
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="mb-4 flex items-center justify-between gap-2">
+        <span class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color:var(--muted)">
+          Continue on {SITE.name}
+        </span>
+        <span class="font-mono text-[11px]" style="color:var(--muted)">
+          2026 Fee Benchmarks
+        </span>
+      </div>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {visible.map((item) => (
+          <a
+            href={item.href}
+            class="group flex flex-col justify-between border p-4 transition hover:border-[#163300]"
+            style="background:var(--surface);border-color:var(--border)"
+          >
+            <div>
+              <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--positive)">
+                {item.label}
+              </div>
+              <div class="mt-1 text-sm font-bold leading-snug" style="color:var(--ink)">
+                {item.title}
+              </div>
+              <p class="mt-1 text-xs leading-relaxed" style="color:var(--muted)">
+                {item.desc}
+              </p>
+            </div>
+            <div class="mt-3 font-mono text-xs font-bold group-hover:translate-x-0.5 transition" style="color:var(--ink)">
+              Inspect →
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </aside>
+)}

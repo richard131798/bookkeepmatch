@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COMPARISONS } from '../../data/comparisons';
+import { SCENARIOS } from '../../data/scenarios';
+---
+
+<BaseLayout
+  title="Bookkeeping Insights & Guides | BookkeepMatch"
+  description="Actionable US small-business bookkeeping, Bench migration, S-Corp 1120-S, and catch-up cost guides from BookkeepMatch."
+  canonical={`${SITE.url}/insights/`}
+>
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-8">
+    <div class="border-b pb-5" style="border-color:var(--border)">
+      <div class="font-mono text-xs uppercase tracking-wider font-semibold" style="color:var(--positive)">Field Notes & Research</div>
+      <h1 class="mt-2 text-3xl sm:text-4xl font-black tracking-tight" style="color:var(--ink)">{SITE.name} Insights</h1>
+      <p class="mt-2 text-sm sm:text-base max-w-2xl" style="color:var(--muted)">
+        Deep fee audits, Bench migration checklists, and entity-specific bookkeeping stacks. Published research articles also appear automatically below.
+      </p>
+    </div>
+
+    <div class="ledger-panel overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b font-mono text-[10px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="py-2.5 px-3.5">Research Guide</th>
+            <th class="py-2.5 px-3">Category</th>
+            <th class="py-2.5 px-3 text-right">Target Annual Budget</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border)">
+          {SCENARIOS.map((s) => (
+            <tr>
+              <td class="py-2.5 px-3.5 font-bold" style="color:var(--ink)">
+                <a href={`/scenarios/${s.slug}/`} class="hover:underline">{s.title}</a>
+              </td>
+              <td class="py-2.5 px-3 font-mono">{s.eyebrow}</td>
+              <td class="py-2.5 px-3 text-right font-mono font-semibold" style="color:var(--positive)">{s.annualBudgetTarget}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ledger-panel p-5 space-y-2">
+      <h2 class="text-base font-black" style="color:var(--ink)">Key 2026 Bookkeeping Takeaways</h2>
+      <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs leading-relaxed" style="color:var(--ink-body)">
+        <li>• <strong>S-Corp Sweet Spot:</strong> Bundled books plus Form 1120-S saves $1,000–$3,500/yr over splitting QuickBooks Live and an outside CPA.</li>
+        <li>• <strong>Bench Exit Shortcut:</strong> Post January 1 opening balances in your own QBO file instead of paying $200/hr to re-key closed tax years.</li>
+        <li>• <strong>W-9 Hygiene:</strong> Collecting signed Form W-9 packets before releasing contractor payments eliminates January 1099-NEC penalties.</li>
+      </ul>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {SCENARIOS.map((s) => (
+        <a href={`/scenarios/${s.slug}/`} class="ledger-panel p-5 block hover:border-[#163300] transition">
+          <div class="font-mono text-[10px] uppercase tracking-wider font-bold" style="color:var(--positive)">{s.eyebrow}</div>
+          <h2 class="mt-1 text-lg font-bold" style="color:var(--ink)">{s.title}</h2>
+          <p class="mt-2 text-xs leading-relaxed" style="color:var(--muted)">{s.quickVerdict}</p>
+          <div class="mt-3 font-mono text-xs font-bold" style="color:var(--ink)">Target: {s.annualBudgetTarget} →</div>
+        </a>
+      ))}
+    </div>
+
+    <div class="border-t pt-6" style="border-color:var(--border)">
+      <h2 class="text-xl font-black mb-4" style="color:var(--ink)">Top Head-to-Head Verdicts</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {COMPARISONS.map((c) => (
+          <a href={`/compare/${c.slug}/`} class="ledger-panel p-4 block hover:border-[#163300] transition">
+            <div class="font-mono text-[10px] uppercase font-bold" style="color:var(--muted)">{c.eyebrow}</div>
+            <div class="mt-1 text-sm font-bold leading-snug" style="color:var(--ink)">{c.title}</div>
+            <div class="mt-2 font-mono text-[11px] font-semibold" style="color:var(--positive)">{c.annualDeltaSummary}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

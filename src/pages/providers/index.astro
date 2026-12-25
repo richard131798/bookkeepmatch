@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PROVIDERS } from '../../data/providers';
+import { SITE } from '../../config/site';
+
+const fmt = (n: number) => `$${n.toLocaleString('en-US')}`;
+---
+<BaseLayout
+  title="8 US Bookkeeping Services Ranked (2026) | BookkeepMatch"
+  description="2026 fee teardowns for Xendoo, QuickBooks Live, Pilot, Merritt, doola, Collective, Bookkeeper360, and Local CPAs."
+  canonical={`${SITE.url}/providers/`}
+>
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-6">
+    <div class="border-b pb-5 flex flex-wrap items-end justify-between gap-3" style="border-color:var(--border)">
+      <div>
+        <div class="font-mono text-xs uppercase tracking-wider font-bold" style="color:var(--positive)">2026 Rate Card Directory</div>
+        <h1 class="mt-1.5 text-3xl sm:text-4xl font-black tracking-tight" style="color:var(--ink)">8 US Bookkeeping Providers Audited</h1>
+        <p class="mt-2 text-sm max-w-2xl" style="color:var(--muted)">
+          Every provider below is modeled on identical 12-month expense bands, Form 1120-S / Schedule C tax prep add-ons, catch-up fees, and QuickBooks Online or Xero ownership.
+        </p>
+      </div>
+      <a href="/#ledger" class="ui-btn-primary px-4 py-2 text-xs">Open Interactive Ledger →</a>
+    </div>
+
+    <!-- Quick 8-Provider Benchmark Table -->
+    <div class="ledger-panel overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b font-mono text-[10px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="py-2.5 px-3.5">Provider</th>
+            <th class="py-2.5 px-3 text-right">&lt;$20K/mo</th>
+            <th class="py-2.5 px-3 text-right">$20K–$75K/mo</th>
+            <th class="py-2.5 px-3 text-right">1120-S Tax</th>
+            <th class="py-2.5 px-3">Basis</th>
+            <th class="py-2.5 px-3">Software Lock-In</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y font-mono" style="border-color:var(--border)">
+          {PROVIDERS.map((p) => (
+            <tr>
+              <td class="py-2.5 px-3.5 font-sans font-bold" style="color:var(--ink)">
+                <a href={`/providers/${p.slug}/`} class="hover:underline">{p.name}</a>
+              </td>
+              <td class="py-2.5 px-3 text-right">{fmt(p.monthlyBase.under20k)}/mo</td>
+              <td class="py-2.5 px-3 text-right">{fmt(p.monthlyBase['20k_75k'])}/mo</td>
+              <td class="py-2.5 px-3 text-right">{p.taxPrepIncludedInBase ? 'Included' : `${fmt(p.taxAddonAnnual.scorp)}/yr`}</td>
+              <td class="py-2.5 px-3 font-sans">{p.accountingBasis}</td>
+              <td class="py-2.5 px-3 font-sans">{p.softwareLockIn}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ledger-panel p-5 space-y-2">
+      <h2 class="text-base font-black" style="color:var(--ink)">How We Audit Every Bookkeeping Service</h2>
+      <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs leading-relaxed" style="color:var(--ink-body)">
+        <li>• <strong>True Software Cost:</strong> Required QBO Plus or Essentials fees ($35–$99/mo) are added directly into monthly totals.</li>
+        <li>• <strong>Spring Tax Gap:</strong> Bookkeeping-only firms are paired with realistic $1,100–$2,800 external CPA tax prep quotes.</li>
+        <li>• <strong>Post-Bench Portability:</strong> Every vendor is graded on whether you retain full QuickBooks Online or Xero admin ownership.</li>
+      </ul>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {PROVIDERS.map((p) => {
+        const scorpMid = p.monthlyBase['20k_75k'] * 12 + p.taxAddonAnnual.scorp;
+        return (
+          <div class="ledger-panel p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-lg font-black" style="color:var(--ink)">
+                    <a href={`/providers/${p.slug}/`} class="hover:underline">{p.name}</a>
+                  </h2>
+                  <p class="text-xs mt-0.5" style="color:var(--muted)">{p.tagline}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="font-mono text-base font-bold" style="color:var(--ink)">{fmt(p.monthlyBase.under20k)}/mo</div>
+                  <div class="font-mono text-[10px]" style="color:var(--muted)">starts at</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t font-mono text-[11px]" style="border-color:var(--border)">
+                <div>
+                  <div class="text-[10px] uppercase" style="color:var(--muted)">S-Corp 12mo</div>
+                  <div class="font-bold" style="color:var(--ink)">{fmt(scorpMid)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase" style="color:var(--muted)">Basis</div>
+                  <div class="font-semibold" style="color:var(--ink)">{p.accountingBasis}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase" style="color:var(--muted)">Lock-In</div>
+                  <div class="font-semibold" style="color:var(--ink)">{p.softwareLockIn}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-3 border-t" style="border-color:var(--border)">
+              <a href={`/providers/${p.slug}/`} class="font-mono text-xs font-bold underline" style="color:var(--ink)">
+                Read full teardown →
+              </a>
+              {p.affiliateSlug ? (
+                <a
+                  href={`/api/go?p=${p.affiliateSlug}&pos=providers_hub`}
+                  target="_blank"
+                  rel="sponsored nofollow noopener"
+                  class="ui-btn-primary px-3 py-1.5 font-mono text-[11px]"
+                >
+                  Check Plan →
+                </a>
+              ) : (
+                <a href={`/?entity=scorp&expenses=20k_75k&tax=books_tax#ledger`} class="ui-btn-secondary px-3 py-1.5 font-mono text-[11px]">
+                  Model in Ledger →
+                </a>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

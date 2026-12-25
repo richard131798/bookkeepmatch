@@ -1,0 +1,746 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import {
+  PROVIDERS,
+  calculateLedger,
+  ENTITY_LABELS,
+  EXPENSE_LABELS,
+  TAX_LABELS,
+  PAYROLL_LABELS,
+} from '../data/providers';
+import { COMPARISONS } from '../data/comparisons';
+import { SCENARIOS } from '../data/scenarios';
+import { buildHomeJsonLd } from '../lib/home-schema';
+
+const defaultRows = calculateLedger('scorp', '20k_75k', 'books_tax', 'none');
+const defaultTop = defaultRows[0];
+const maxAnnual = Math.max(...defaultRows.map((r) => r.annualTotal), 1);
+
+const faqItems = [
+  {
+    q: 'Why does the True Annual Cost differ from advertised monthly bookkeeping prices?',
+    a: 'Most bookkeeping services advertise a base monthly fee that excludes required QuickBooks Online software ($35–$99/mo), year-end Form 1120-S or Form 1065 tax preparation ($1,100–$3,200/yr), and W-2 payroll fees. BookkeepMatch models all four line items together over 12 months.',
+  },
+  {
+    q: 'Which Bench bookkeeping alternative gives me full ledger ownership?',
+    a: 'Xendoo, Merritt Bookkeeping, Pilot, and Bookkeeper360 all run directly inside a QuickBooks Online or Xero file billed to your own company. You retain permanent admin ownership if you ever switch providers.',
+  },
+  {
+    q: 'When does an S-Corp save money by bundling bookkeeping and Form 1120-S?',
+    a: 'An external CPA typically charges $2,200 to $2,800 to review outside books and file Form 1120-S. Bundling monthly bookkeeping and tax prep with Xendoo ($1,140/yr tax add-on) saves $1,000 to $3,500 per year over QuickBooks Live plus an outside CPA.',
+  },
+  {
+    q: 'How much should I budget for historical catch-up bookkeeping?',
+    a: 'Flat-rate providers charge $190/mo per back-month at Merritt or $395/mo at Xendoo. Local CPA firms bill $150 to $275 per hour uncapped, which frequently crosses $4,000 for 12 neglected months.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const homeJsonLd = [buildHomeJsonLd(), faqJsonLd];
+const fmt = (n: number) => `$${n.toLocaleString('en-US')}`;
+---
+
+<BaseLayout
+  title="BookkeepMatch — 2026 US Bookkeeping & Tax Cost Ledger"
+  description="Compare true 12-month bookkeeping, 1120-S/1065 tax prep, payroll, and catch-up costs across Xendoo, QuickBooks Live, Pilot, Merritt, doola, Collective, Bookkeeper360, and Local CPAs."
+  jsonLd={homeJsonLd}
+  hideNextSteps={true}
+>
+  <!-- HERO + INTERACTIVE COST MATCHER (Topology C: Editorial Finance Split) -->
+  <section id="ledger" data-track-sec="hero_ledger" class="mx-auto max-w-6xl px-4 sm:px-6 pt-3 pb-6 sm:pt-7 sm:pb-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+      <!-- Left Editorial Masthead + 4 Segmented Controls -->
+      <div class="lg:col-span-5 space-y-3">
+        <div class="space-y-1">
+          <div class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider" style="color:var(--positive)">
+            2026 US Small-Business P&amp;L Benchmark
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-[1.05]" style="color:var(--ink)">
+            True Annual Bookkeeping &amp; Tax Cost
+          </h1>
+          <p class="text-xs sm:text-sm leading-snug" style="color:var(--muted)">
+            Base fee × 12 + tax return + payroll across 8 US services &amp; Bench alternatives. Zero hidden QBO or CPA gaps.
+          </p>
+        </div>
+
+        <div class="ledger-panel p-3 sm:p-4 space-y-2.5" id="matcher-controls">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--muted)">1. Entity Type</span>
+              <span id="lbl-entity" class="font-mono text-[10px] font-semibold" style="color:var(--ink)">S-Corp (1120-S)</span>
+            </div>
+            <div class="seg-group" role="group" aria-label="Entity Type">
+              <button type="button" class="seg-btn" data-group="entity" data-value="smllc" aria-pressed="false">SMLLC</button>
+              <button type="button" class="seg-btn" data-group="entity" data-value="scorp" aria-pressed="true">S-Corp 1120-S</button>
+              <button type="button" class="seg-btn" data-group="entity" data-value="multi" aria-pressed="false">Multi / C-Corp</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--muted)">2. Monthly Expenses</span>
+              <span id="lbl-expenses" class="font-mono text-[10px] font-semibold" style="color:var(--ink)">$20K–$75K/mo</span>
+            </div>
+            <div class="seg-group" role="group" aria-label="Monthly Expenses">
+              <button type="button" class="seg-btn" data-group="expenses" data-value="under20k" aria-pressed="false">&lt;$20K/mo</button>
+              <button type="button" class="seg-btn" data-group="expenses" data-value="20k_75k" aria-pressed="true">$20K–$75K</button>
+              <button type="button" class="seg-btn" data-group="expenses" data-value="75k_200k" aria-pressed="false">$75K–$200K</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--muted)">3. Tax Filing Needed</span>
+              <span id="lbl-tax" class="font-mono text-[10px] font-semibold" style="color:var(--ink)">Bookkeeping + Tax Return</span>
+            </div>
+            <div class="seg-group" role="group" aria-label="Tax Filing Needed">
+              <button type="button" class="seg-btn" data-group="tax" data-value="books_only" aria-pressed="false">Bookkeeping Only</button>
+              <button type="button" class="seg-btn" data-group="tax" data-value="books_tax" aria-pressed="true">Books + Fed/State Tax</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--muted)">4. W-2 Payroll Needed</span>
+              <span id="lbl-payroll" class="font-mono text-[10px] font-semibold" style="color:var(--ink)">No Payroll</span>
+            </div>
+            <div class="seg-group" role="group" aria-label="Payroll Needed">
+              <button type="button" class="seg-btn" data-group="payroll" data-value="none" aria-pressed="true">No Payroll</button>
+              <button type="button" class="seg-btn" data-group="payroll" data-value="w2_1_10" aria-pressed="false">1–10 W-2 Employees</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right #1 Ledger Match Bar + Reactive Annual Cost Chart -->
+      <div class="lg:col-span-7 space-y-3">
+        <!-- Dynamic #1 Ledger Match Box (Sits cleanly above y<=844px on 390px mobile) -->
+        <div class="border-2 p-3.5 sm:p-5" style="background:var(--surface);border-color:var(--ink)" id="top-match-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5" style="border-color:var(--border)">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5" style="background:var(--ink);color:var(--accent)">#1 Ledger Match</span>
+              <span id="top-match-name" class="text-lg sm:text-xl font-black tracking-tight" style="color:var(--ink)">{defaultTop.provider.name}</span>
+            </div>
+            <span id="top-match-savings" class="font-mono text-xs font-bold px-2 py-0.5 border" style="background:#EDF7E6;border-color:#9FE870;color:var(--ink)">
+              Saves {fmt(defaultTop.savingsVsCpa)}/yr vs Local CPA
+            </span>
+          </div>
+
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-6 space-y-1">
+              <div class="font-mono text-[10px] uppercase tracking-wider" style="color:var(--muted)">True Annual All-In Cost</div>
+              <div class="flex items-baseline gap-2">
+                <span id="top-match-annual" class="font-mono text-3xl sm:text-4xl font-bold tracking-tight" style="color:var(--ink)">{fmt(defaultTop.annualTotal)}</span>
+                <span class="font-mono text-xs" style="color:var(--muted)">/ year</span>
+              </div>
+              <div id="top-match-breakdown" class="font-mono text-[11px]" style="color:var(--muted)">
+                {fmt(defaultTop.monthlyBase)}/mo × 12 + {fmt(defaultTop.taxAnnual)} tax · Zero QBO/Xero lock-in
+              </div>
+            </div>
+
+            <div class="sm:col-span-6 flex flex-col gap-2">
+              <a
+                id="top-match-cta"
+                href="/api/go?p=xendoo&pos=hero_match"
+                target="_blank"
+                rel="sponsored nofollow noopener"
+                class="ui-btn-primary w-full py-2.5 px-4 text-center text-xs sm:text-sm tracking-tight"
+              >
+                Check Xendoo Monthly Plans →
+              </a>
+              <div class="flex items-center justify-between gap-2">
+                <a id="top-match-review" href={`/providers/${defaultTop.provider.slug}/`} class="font-mono text-[11px] font-semibold underline" style="color:var(--ink)">
+                  Full fee teardown
+                </a>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btn-share-verdict" class="ui-btn-secondary px-2 py-1 font-mono text-[10px]">
+                    Share Verdict
+                  </button>
+                  <button type="button" id="btn-copy-embed" class="ui-btn-secondary px-2 py-1 font-mono text-[10px]">
+                    &lt;&gt; Embed
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="action-toast" class="hidden mt-2 font-mono text-[11px] px-2.5 py-1 border" style="background:#EDF7E6;border-color:var(--ink);color:var(--ink)"></div>
+        </div>
+
+        <!-- Reactive SVG Annual Cost Comparison Bar Chart -->
+        <div class="ledger-panel p-3.5 sm:p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--muted)">
+              12-Month All-In Cost Spread vs Local CPA
+            </span>
+            <span class="font-mono text-[10px]" style="color:var(--muted)">USD / Year · Tabular</span>
+          </div>
+          <svg
+            id="cost-chart-svg"
+            viewBox="0 0 600 228"
+            class="w-full h-auto block"
+            role="img"
+            aria-label="Annual all-in bookkeeping cost comparison across 8 US providers"
+          >
+            {defaultRows.map((row, i) => {
+              const y = i * 28 + 4;
+              const barW = Math.max(18, Math.round((row.annualTotal / maxAnnual) * 370));
+              const isFirst = i === 0;
+              return (
+                <g data-bar-row={row.provider.slug}>
+                  <text x="0" y={y + 15} fill="#163300" font-family="IBM Plex Mono, monospace" font-size="11" font-weight={isFirst ? '700' : '500'}>
+                    {row.provider.shortName}
+                  </text>
+                  <rect x="118" y={y + 3} width="370" height="16" fill="#EDF2E9" />
+                  <rect
+                    x="118"
+                    y={y + 3}
+                    width={barW}
+                    height="16"
+                    fill={isFirst ? '#9FE870' : row.provider.slug === 'local-cpa' ? '#C7D3C0' : '#163300'}
+                    stroke={isFirst ? '#163300' : 'none'}
+                    stroke-width={isFirst ? '1' : '0'}
+                  />
+                  <text x="498" y={y + 15} fill="#163300" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">
+                    {fmt(row.annualTotal)}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULL 8-PROVIDER P&L COMPARISON LEDGER TABLE -->
+  <section data-track-sec="pnl_table" class="mx-auto max-w-6xl px-4 sm:px-6 pb-10">
+    <div class="ledger-panel overflow-hidden">
+      <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2" style="background:var(--surface-alt);border-color:var(--border)">
+        <div>
+          <h2 class="text-sm sm:text-base font-black tracking-tight" style="color:var(--ink)">
+            8-Provider True Annual P&amp;L Breakdown
+          </h2>
+          <p class="font-mono text-[11px]" style="color:var(--muted)">
+            Sorted by lowest eligible 12-month all-in bill · FTC Disclosure: partner links are marked and never alter ranking math
+          </p>
+        </div>
+        <span id="table-scenario-tag" class="font-mono text-[11px] font-semibold px-2 py-0.5 border" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+          S-Corp · $20K–$75K/mo · Books + Tax · No Payroll
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase tracking-wider" style="background:var(--bg);border-color:var(--border);color:var(--muted)">
+              <th class="py-2.5 px-3.5">Rank &amp; Provider</th>
+              <th class="py-2.5 px-3 text-right">Monthly × 12</th>
+              <th class="py-2.5 px-3 text-right">Tax Return</th>
+              <th class="py-2.5 px-3 text-right">Payroll</th>
+              <th class="py-2.5 px-3 text-right">True Annual</th>
+              <th class="py-2.5 px-3">Catch-Up &amp; Lock-In</th>
+              <th class="py-2.5 px-3.5 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody" class="divide-y text-xs" style="border-color:var(--border)">
+            {defaultRows.map((row, idx) => (
+              <tr class={idx === 0 ? 'bg-[#F3FAE9]' : 'bg-white'}>
+                <td class="py-3 px-3.5 align-top">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 border" style={idx === 0 ? 'background:#163300;color:#9FE870;border-color:#163300' : 'background:#F7F9F5;color:#163300;border-color:#D5DDD0'}>
+                      #{idx + 1}
+                    </span>
+                    <a href={`/providers/${row.provider.slug}/`} class="font-bold hover:underline" style="color:var(--ink)">
+                      {row.provider.name}
+                    </a>
+                  </div>
+                  <div class="mt-1 text-[11px]" style="color:var(--muted)">{row.provider.accountingBasis}</div>
+                  {row.ineligibleReason && (
+                    <div class="mt-1 font-mono text-[10px] font-semibold px-1.5 py-0.5 inline-block" style="background:var(--warning-bg);color:var(--warning-ink)">
+                      {row.ineligibleReason}
+                    </div>
+                  )}
+                </td>
+                <td class="py-3 px-3 text-right align-top font-mono">
+                  <div class="font-semibold" style="color:var(--ink)">{fmt(row.annualBase)}</div>
+                  <div class="text-[10px]" style="color:var(--muted)">{fmt(row.monthlyBase)}/mo</div>
+                </td>
+                <td class="py-3 px-3 text-right align-top font-mono">
+                  <div class="font-semibold" style="color:var(--ink)">{fmt(row.taxAnnual)}</div>
+                  <div class="text-[10px]" style="color:var(--muted)">{row.provider.taxPrepIncludedInBase ? 'Included' : row.taxAnnual > 0 ? 'Add-on / CPA' : 'Skipped'}</div>
+                </td>
+                <td class="py-3 px-3 text-right align-top font-mono">
+                  <div class="font-semibold" style="color:var(--ink)">{fmt(row.payrollAnnual)}</div>
+                </td>
+                <td class="py-3 px-3 text-right align-top font-mono">
+                  <div class="text-sm font-bold" style="color:var(--ink)">{fmt(row.annualTotal)}</div>
+                  <div class="text-[10px]" style="color:var(--positive)">
+                    {row.savingsVsCpa > 0 ? `Save ${fmt(row.savingsVsCpa)}` : row.savingsVsCpa === 0 ? 'Baseline' : `+${fmt(Math.abs(row.savingsVsCpa))}`}
+                  </div>
+                </td>
+                <td class="py-3 px-3 align-top text-[11px] max-w-[220px]">
+                  <div class="font-mono font-semibold" style="color:var(--ink)">{row.provider.catchUpRate}</div>
+                  <div class="mt-0.5" style="color:var(--muted)">Lock-in: {row.provider.softwareLockIn}</div>
+                </td>
+                <td class="py-3 px-3.5 text-right align-top whitespace-nowrap">
+                  {row.provider.affiliateSlug ? (
+                    <a
+                      href={`/api/go?p=${row.provider.affiliateSlug}&pos=ledger_row_${idx + 1}`}
+                      target="_blank"
+                      rel="sponsored nofollow noopener"
+                      class={idx === 0 ? 'ui-btn-primary inline-block px-2.5 py-1.5 font-mono text-[11px]' : 'ui-btn-secondary inline-block px-2.5 py-1.5 font-mono text-[11px]'}
+                    >
+                      Check Plan →
+                    </a>
+                  ) : (
+                    <a
+                      href={`/providers/${row.provider.slug}/`}
+                      class="ui-btn-secondary inline-block px-2.5 py-1.5 font-mono text-[11px]"
+                    >
+                      Teardown →
+                    </a>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECOMMENDED FINANCE STACK (ALL 5 APPROVED AFFILIATES WITH FTC DISCLOSURE) -->
+  <section data-track-sec="affiliate_stack" class="embed-hide border-y py-9" style="background:var(--surface);border-color:var(--border)">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--positive)">Verified US Small-Business Stack</div>
+          <h2 class="mt-1 text-xl sm:text-2xl font-black tracking-tight" style="color:var(--ink)">
+            Pair Your Bookkeeper With Payroll, Cleanup &amp; W-9 Tools
+          </h2>
+        </div>
+        <span class="font-mono text-[10px]" style="color:var(--muted)">FTC Disclosure: Affiliate links may earn a commission</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        {SITE.defaultAffiliates.map((aff) => (
+          <div class="border p-4 flex flex-col justify-between" style="background:var(--bg);border-color:var(--border)">
+            <div>
+              <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--positive)">{aff.badge}</div>
+              <h3 class="mt-1 text-sm font-black" style="color:var(--ink)">{aff.name}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed" style="color:var(--muted)">{aff.desc}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t space-y-2" style="border-color:var(--border)">
+              <div class="font-mono text-[11px] font-semibold" style="color:var(--ink)">{aff.priceHint}</div>
+              <a
+                href={`/api/go?p=${aff.slug}&pos=home_stack`}
+                target="_blank"
+                rel="sponsored nofollow noopener"
+                class={aff.slug === 'xendoo' ? 'ui-btn-primary block text-center py-2 px-3 text-xs' : 'ui-btn-secondary block text-center py-2 px-3 text-xs'}
+              >
+                {aff.ctaLabel}
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 HEAD-TO-HEAD VERDICTS -->
+  <section data-track-sec="comparisons" class="embed-hide mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-2 border-b pb-3" style="border-color:var(--border)">
+      <div>
+        <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--positive)">8 Head-to-Head Audits</div>
+        <h2 class="mt-1 text-xl sm:text-2xl font-black tracking-tight" style="color:var(--ink)">Direct Bookkeeping Comparisons</h2>
+      </div>
+      <a href="/compare/" class="font-mono text-xs font-bold underline" style="color:var(--ink)">View all 8 verdicts →</a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {COMPARISONS.map((c) => (
+        <a href={`/compare/${c.slug}/`} class="ledger-panel p-4 flex flex-col justify-between hover:border-[#163300] transition">
+          <div>
+            <div class="font-mono text-[10px] uppercase font-bold" style="color:var(--muted)">{c.eyebrow}</div>
+            <h3 class="mt-1 text-sm font-black leading-snug" style="color:var(--ink)">{c.title}</h3>
+            <p class="mt-2 text-xs leading-relaxed" style="color:var(--muted)">{c.winnerHeadline}</p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t font-mono text-[11px] font-bold" style="border-color:var(--border);color:var(--positive)">
+            {c.annualDeltaSummary}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 6 BUYER SCENARIOS -->
+  <section data-track-sec="scenarios" class="embed-hide border-t py-10" style="background:var(--surface);border-color:var(--border)">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b pb-3" style="border-color:var(--border)">
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--positive)">6 Operational Playbooks</div>
+          <h2 class="mt-1 text-xl sm:text-2xl font-black tracking-tight" style="color:var(--ink)">Match by Business Scenario</h2>
+        </div>
+        <a href="/scenarios/" class="font-mono text-xs font-bold underline" style="color:var(--ink)">All 6 playbooks →</a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        {SCENARIOS.map((s) => (
+          <a href={`/scenarios/${s.slug}/`} class="border p-4 flex flex-col justify-between hover:border-[#163300] transition" style="background:var(--bg);border-color:var(--border)">
+            <div>
+              <div class="font-mono text-[10px] uppercase font-bold" style="color:var(--positive)">{s.eyebrow}</div>
+              <h3 class="mt-1 text-base font-black leading-snug" style="color:var(--ink)">{s.title}</h3>
+              <p class="mt-2 text-xs leading-relaxed" style="color:var(--muted)">{s.quickVerdict}</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t flex items-center justify-between font-mono text-[11px]" style="border-color:var(--border)">
+              <span class="font-bold" style="color:var(--ink)">{s.annualBudgetTarget}</span>
+              <span style="color:var(--positive)">Read playbook →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ & METHODOLOGY -->
+  <section data-track-sec="faq" class="embed-hide mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-5">
+    <h2 class="text-xl sm:text-2xl font-black tracking-tight" style="color:var(--ink)">Ledger Methodology &amp; Key Questions</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {faqItems.map((item) => (
+        <div class="ledger-panel p-5 space-y-2">
+          <h3 class="text-sm font-black" style="color:var(--ink)">{item.q}</h3>
+          <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">{item.a}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script
+    type="application/json"
+    id="bm-ledger-data"
+    set:html={JSON.stringify({
+      providers: PROVIDERS.map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        shortName: p.shortName,
+        affiliateSlug: p.affiliateSlug,
+        ctaLabel: p.ctaLabel,
+        monthlyBase: p.monthlyBase,
+        taxAddonAnnual: p.taxAddonAnnual,
+        payrollAddonAnnual: p.payrollAddonAnnual,
+        accountingBasis: p.accountingBasis,
+        softwareLockIn: p.softwareLockIn,
+        taxPrepIncludedInBase: p.taxPrepIncludedInBase,
+        catchUpRate: p.catchUpRate,
+        soloSCorpOnly: Boolean(p.soloSCorpOnly),
+      })),
+      labels: {
+        entity: ENTITY_LABELS,
+        expenses: EXPENSE_LABELS,
+        tax: TAX_LABELS,
+        payroll: PAYROLL_LABELS,
+      },
+    })}
+  />
+
+  <script>
+    import { safeCopyText } from '../lib/checkout-client';
+    import { shareCanvasOrText } from '../lib/share-native';
+    import { registerSiteWebMcp } from '../lib/webmcp-client';
+
+    registerSiteWebMcp();
+
+    const dataEl = document.getElementById('bm-ledger-data');
+    if (dataEl) {
+      const payload = JSON.parse(dataEl.textContent || '{}');
+      const providers = payload.providers || [];
+      const labels = payload.labels || {};
+
+      const state = {
+        entity: 'scorp',
+        expenses: '20k_75k',
+        tax: 'books_tax',
+        payroll: 'none',
+      };
+
+      // Preload URL parameters if linked from /compare/ or /scenarios/
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (['smllc', 'scorp', 'multi'].includes(params.get('entity') || '')) state.entity = params.get('entity')!;
+        if (['under20k', '20k_75k', '75k_200k'].includes(params.get('expenses') || '')) state.expenses = params.get('expenses')!;
+        if (['books_only', 'books_tax'].includes(params.get('tax') || '')) state.tax = params.get('tax')!;
+        if (['none', 'w2_1_10'].includes(params.get('payroll') || '')) state.payroll = params.get('payroll')!;
+      } catch {}
+
+      let previewTracked = false;
+      const markLivePreviewOnce = () => {
+        if (previewTracked) return;
+        previewTracked = true;
+        try {
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              type: 'preview',
+              path: window.location.pathname,
+              meta: `${state.entity}|${state.expenses}|${state.tax}|${state.payroll}`,
+            }),
+          }).catch(() => {});
+        } catch {}
+      };
+
+      const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+
+      const showToast = (msg: string) => {
+        const el = document.getElementById('action-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        window.setTimeout(() => el.classList.add('hidden'), 3200);
+      };
+
+      const computeRows = () => {
+        const rows = providers.map((p: any) => {
+          const monthlyBase = p.monthlyBase[state.expenses];
+          const annualBase = monthlyBase * 12;
+          const taxAnnual = state.tax === 'books_tax' ? p.taxAddonAnnual[state.entity] : 0;
+          const payrollAnnual = state.payroll === 'w2_1_10' ? p.payrollAddonAnnual : 0;
+          let ineligibleReason: string | null = null;
+          if (p.soloSCorpOnly) {
+            if (state.entity === 'multi') ineligibleReason = 'Solo S-Corp only — ineligible for multi-member or C-Corp';
+            else if (state.payroll === 'w2_1_10') ineligibleReason = 'Solo S-Corp only — ineligible for W-2 employee teams';
+          }
+          return {
+            provider: p,
+            monthlyBase,
+            annualBase,
+            taxAnnual,
+            payrollAnnual,
+            annualTotal: annualBase + taxAnnual + payrollAnnual,
+            ineligibleReason,
+            savingsVsCpa: 0,
+          };
+        });
+
+        const cpa = rows.find((r: any) => r.provider.slug === 'local-cpa');
+        const cpaTotal = cpa ? cpa.annualTotal : 12100;
+        for (const r of rows) r.savingsVsCpa = cpaTotal - r.annualTotal;
+
+        rows.sort((a: any, b: any) => {
+          if (a.ineligibleReason && !b.ineligibleReason) return 1;
+          if (!a.ineligibleReason && b.ineligibleReason) return -1;
+          return a.annualTotal - b.annualTotal;
+        });
+        return rows;
+      };
+
+      const render = () => {
+        // Sync button pressed states
+        document.querySelectorAll<HTMLButtonElement>('.seg-btn').forEach((btn) => {
+          const grp = btn.dataset.group as keyof typeof state;
+          const val = btn.dataset.value;
+          btn.setAttribute('aria-pressed', state[grp] === val ? 'true' : 'false');
+        });
+
+        const lblEntity = document.getElementById('lbl-entity');
+        const lblExpenses = document.getElementById('lbl-expenses');
+        const lblTax = document.getElementById('lbl-tax');
+        const lblPayroll = document.getElementById('lbl-payroll');
+        if (lblEntity) lblEntity.textContent = labels.entity[state.entity];
+        if (lblExpenses) lblExpenses.textContent = labels.expenses[state.expenses];
+        if (lblTax) lblTax.textContent = labels.tax[state.tax];
+        if (lblPayroll) lblPayroll.textContent = labels.payroll[state.payroll];
+
+        const rows = computeRows();
+        const top = rows[0];
+        const maxAnnual = Math.max(...rows.map((r: any) => r.annualTotal), 1);
+
+        // Update #1 Match Card
+        const topName = document.getElementById('top-match-name');
+        const topAnnual = document.getElementById('top-match-annual');
+        const topSavings = document.getElementById('top-match-savings');
+        const topBreakdown = document.getElementById('top-match-breakdown');
+        const topCta = document.getElementById('top-match-cta') as HTMLAnchorElement | null;
+        const topReview = document.getElementById('top-match-review') as HTMLAnchorElement | null;
+        const tableTag = document.getElementById('table-scenario-tag');
+
+        if (topName) topName.textContent = top.provider.name;
+        if (topAnnual) topAnnual.textContent = fmt(top.annualTotal);
+        if (topSavings) {
+          topSavings.textContent =
+            top.savingsVsCpa > 0
+              ? `Saves ${fmt(top.savingsVsCpa)}/yr vs Local CPA`
+              : `Matches Local CPA benchmark`;
+        }
+        if (topBreakdown) {
+          const parts = [`${fmt(top.monthlyBase)}/mo × 12`];
+          if (top.taxAnnual > 0) parts.push(`${fmt(top.taxAnnual)} tax`);
+          else if (top.provider.taxPrepIncludedInBase && state.tax === 'books_tax') parts.push('tax included');
+          if (top.payrollAnnual > 0) parts.push(`${fmt(top.payrollAnnual)} payroll`);
+          parts.push(`Lock-in: ${top.provider.softwareLockIn}`);
+          topBreakdown.textContent = parts.join(' + ').replace(' + Lock-in:', ' · Lock-in:');
+        }
+        if (topCta) {
+          if (top.provider.affiliateSlug) {
+            topCta.href = `/api/go?p=${top.provider.affiliateSlug}&pos=hero_match`;
+            topCta.target = '_blank';
+            topCta.rel = 'sponsored nofollow noopener';
+            topCta.textContent = top.provider.ctaLabel;
+          } else {
+            // Pair non-affiliate winners cleanly with their direct teardown or Xendoo comparison
+            topCta.href = `/providers/${top.provider.slug}/`;
+            topCta.removeAttribute('target');
+            topCta.removeAttribute('rel');
+            topCta.textContent = `Inspect ${top.provider.shortName} Fee Teardown →`;
+          }
+        }
+        if (topReview) topReview.href = `/providers/${top.provider.slug}/`;
+        if (tableTag) {
+          tableTag.textContent = `${labels.entity[state.entity]} · ${labels.expenses[state.expenses]} · ${labels.tax[state.tax]} · ${labels.payroll[state.payroll]}`;
+        }
+
+        // Update reactive SVG chart geometry
+        const svg = document.getElementById('cost-chart-svg');
+        if (svg) {
+          svg.innerHTML = rows
+            .map((row: any, i: number) => {
+              const y = i * 28 + 4;
+              const barW = Math.max(18, Math.round((row.annualTotal / maxAnnual) * 370));
+              const isFirst = i === 0;
+              const fill = row.ineligibleReason
+                ? '#D5DDD0'
+                : isFirst
+                ? '#9FE870'
+                : row.provider.slug === 'local-cpa'
+                ? '#B6C5AE'
+                : '#163300';
+              return `
+                <g>
+                  <text x="0" y="${y + 15}" fill="${row.ineligibleReason ? '#7A8A72' : '#163300'}" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="${isFirst ? '700' : '500'}">${row.provider.shortName}</text>
+                  <rect x="118" y="${y + 3}" width="370" height="16" fill="#EDF2E9" />
+                  <rect x="118" y="${y + 3}" width="${barW}" height="16" fill="${fill}" ${isFirst ? 'stroke="#163300" stroke-width="1"' : ''} />
+                  <text x="498" y="${y + 15}" fill="${row.ineligibleReason ? '#7A8A72' : '#163300'}" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">${fmt(row.annualTotal)}</text>
+                </g>
+              `;
+            })
+            .join('');
+        }
+
+        // Update P&L Ledger Table rows
+        const tbody = document.getElementById('ledger-tbody');
+        if (tbody) {
+          tbody.innerHTML = rows
+            .map((row: any, idx: number) => {
+              const isFirst = idx === 0;
+              const rowBg = row.ineligibleReason ? 'bg-[#F7F9F5] opacity-75' : isFirst ? 'bg-[#F3FAE9]' : 'bg-white';
+              const rankStyle = isFirst
+                ? 'background:#163300;color:#9FE870;border-color:#163300'
+                : 'background:#F7F9F5;color:#163300;border-color:#D5DDD0';
+              const taxLabel = row.provider.taxPrepIncludedInBase
+                ? 'Included'
+                : row.taxAnnual > 0
+                ? 'Add-on / CPA'
+                : 'Skipped';
+              const deltaText =
+                row.savingsVsCpa > 0
+                  ? `Save ${fmt(row.savingsVsCpa)}`
+                  : row.savingsVsCpa === 0
+                  ? 'Baseline'
+                  : `+${fmt(Math.abs(row.savingsVsCpa))}`;
+              const actionHtml = row.provider.affiliateSlug
+                ? `<a href="/api/go?p=${row.provider.affiliateSlug}&pos=ledger_row_${idx + 1}" target="_blank" rel="sponsored nofollow noopener" class="${isFirst ? 'ui-btn-primary' : 'ui-btn-secondary'} inline-block px-2.5 py-1.5 font-mono text-[11px]">Check Plan →</a>`
+                : `<a href="/providers/${row.provider.slug}/" class="ui-btn-secondary inline-block px-2.5 py-1.5 font-mono text-[11px]">Teardown →</a>`;
+
+              return `
+                <tr class="${rowBg}">
+                  <td class="py-3 px-3.5 align-top">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 border" style="${rankStyle}">#${idx + 1}</span>
+                      <a href="/providers/${row.provider.slug}/" class="font-bold hover:underline" style="color:var(--ink)">${row.provider.name}</a>
+                    </div>
+                    <div class="mt-1 text-[11px]" style="color:var(--muted)">${row.provider.accountingBasis}</div>
+                    ${
+                      row.ineligibleReason
+                        ? `<div class="mt-1 font-mono text-[10px] font-semibold px-1.5 py-0.5 inline-block" style="background:var(--warning-bg);color:var(--warning-ink)">${row.ineligibleReason}</div>`
+                        : ''
+                    }
+                  </td>
+                  <td class="py-3 px-3 text-right align-top font-mono">
+                    <div class="font-semibold" style="color:var(--ink)">${fmt(row.annualBase)}</div>
+                    <div class="text-[10px]" style="color:var(--muted)">${fmt(row.monthlyBase)}/mo</div>
+                  </td>
+                  <td class="py-3 px-3 text-right align-top font-mono">
+                    <div class="font-semibold" style="color:var(--ink)">${fmt(row.taxAnnual)}</div>
+                    <div class="text-[10px]" style="color:var(--muted)">${taxLabel}</div>
+                  </td>
+                  <td class="py-3 px-3 text-right align-top font-mono">
+                    <div class="font-semibold" style="color:var(--ink)">${fmt(row.payrollAnnual)}</div>
+                  </td>
+                  <td class="py-3 px-3 text-right align-top font-mono">
+                    <div class="text-sm font-bold" style="color:var(--ink)">${fmt(row.annualTotal)}</div>
+                    <div class="text-[10px]" style="color:${row.savingsVsCpa > 0 ? 'var(--positive)' : 'var(--muted)'}">${deltaText}</div>
+                  </td>
+                  <td class="py-3 px-3 align-top text-[11px] max-w-[220px]">
+                    <div class="font-mono font-semibold" style="color:var(--ink)">${row.provider.catchUpRate}</div>
+                    <div class="mt-0.5" style="color:var(--muted)">Lock-in: ${row.provider.softwareLockIn}</div>
+                  </td>
+                  <td class="py-3 px-3.5 text-right align-top whitespace-nowrap">${actionHtml}</td>
+                </tr>
+              `;
+            })
+            .join('');
+        }
+      };
+
+      document.querySelectorAll<HTMLButtonElement>('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const grp = btn.dataset.group as keyof typeof state;
+          const val = btn.dataset.value;
+          if (!grp || !val) return;
+          state[grp] = val;
+          markLivePreviewOnce();
+          render();
+        });
+      });
+
+      document.getElementById('btn-share-verdict')?.addEventListener('click', async () => {
+        const rows = computeRows();
+        const top = rows[0];
+        const shareUrl = `${window.location.origin}/?entity=${state.entity}&expenses=${state.expenses}&tax=${state.tax}&payroll=${state.payroll}#ledger`;
+        const summary = `BookkeepMatch 2026 Ledger: ${top.provider.name} is #1 at ${fmt(top.annualTotal)}/yr (${labels.entity[state.entity]}, ${labels.expenses[state.expenses]}), saving ${fmt(top.savingsVsCpa)}/yr vs Local CPA.`;
+        try {
+          if (typeof navigator.share === 'function') {
+            await shareCanvasOrText({ title: 'BookkeepMatch Cost Verdict', text: summary, url: shareUrl });
+            showToast('Verdict shared.');
+          } else {
+            await safeCopyText(`${summary}\n${shareUrl}`);
+            showToast('Verdict link copied to clipboard.');
+          }
+        } catch {
+          await safeCopyText(`${summary}\n${shareUrl}`);
+          showToast('Verdict link copied to clipboard.');
+        }
+      });
+
+      document.getElementById('btn-copy-embed')?.addEventListener('click', async () => {
+        const embedUrl = `${window.location.origin}/?embed=1&entity=${state.entity}&expenses=${state.expenses}&tax=${state.tax}&payroll=${state.payroll}`;
+        const snippet = `<iframe src="${embedUrl}" width="100%" height="780" style="border:1px solid #D5DDD0" title="BookkeepMatch True Annual Bookkeeping Cost Ledger" loading="lazy"></iframe>`;
+        await safeCopyText(snippet);
+        showToast('Embed iframe snippet copied.');
+      });
+
+      render();
+    }
+  </script>
+</BaseLayout>

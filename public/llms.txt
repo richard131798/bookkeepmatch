@@ -1,0 +1,45 @@
+# BookkeepMatch
+
+> True Annual US Small-Business Bookkeeping & Tax Cost Matcher — compare 12-month all-in fees across 8 US bookkeeping services and Bench alternatives.
+
+## Interactive Cost Ledger
+- [Annual Bookkeeping Cost Matcher](https://bookkeepmatch.com/#ledger): Live 12-month P&L ledger covering monthly base x 12, year-end federal/state tax prep, catch-up fees, and W-2 payroll across 8 US providers.
+
+## 8 Provider Fee Teardowns
+- [Xendoo Pricing & Tax Teardown](https://bookkeepmatch.com/providers/xendoo/)
+- [QuickBooks Live Pricing & Tax Teardown](https://bookkeepmatch.com/providers/quickbooks-live/)
+- [Pilot Pricing & GAAP Teardown](https://bookkeepmatch.com/providers/pilot/)
+- [Merritt Bookkeeping Pricing Teardown](https://bookkeepmatch.com/providers/merritt-bookkeeping/)
+- [doola Bookkeeping Pricing Teardown](https://bookkeepmatch.com/providers/doola-bookkeeping/)
+- [Collective S-Corp Pricing Teardown](https://bookkeepmatch.com/providers/collective/)
+- [Bookkeeper360 Pricing Teardown](https://bookkeepmatch.com/providers/bookkeeper360/)
+- [Local Independent CPA Benchmark](https://bookkeepmatch.com/providers/local-cpa/)
+
+## 8 Head-to-Head Verdicts
+- [Xendoo vs QuickBooks Live](https://bookkeepmatch.com/compare/xendoo-vs-quickbooks-live/)
+- [Xendoo vs Pilot](https://bookkeepmatch.com/compare/xendoo-vs-pilot/)
+- [Xendoo vs Collective](https://bookkeepmatch.com/compare/xendoo-vs-collective/)
+- [Best Bench Bookkeeping Alternatives](https://bookkeepmatch.com/compare/best-bench-bookkeeping-alternatives/)
+- [Xendoo vs Merritt Bookkeeping](https://bookkeepmatch.com/compare/xendoo-vs-merritt-bookkeeping/)
+- [doola vs Xendoo Bookkeeping](https://bookkeepmatch.com/compare/doola-vs-xendoo-bookkeeping/)
+- [QuickBooks Live vs Local CPA](https://bookkeepmatch.com/compare/quickbooks-live-vs-local-cpa/)
+- [Bookkeeper360 vs Xendoo](https://bookkeepmatch.com/compare/bookkeeper360-vs-xendoo/)
+
+## 6 Buyer Scenarios
+- [Solo S-Corp Bookkeeping & 1120-S](https://bookkeepmatch.com/scenarios/solo-scorp-bookkeeping-and-1120s/)
+- [Ecommerce Inventory & Accrual Books](https://bookkeepmatch.com/scenarios/ecommerce-inventory-accrual-books/)
+- [Bench Migration to QuickBooks Online](https://bookkeepmatch.com/scenarios/bench-migration-qbo-switch/)
+- [Agency 5–15 Employees Stack](https://bookkeepmatch.com/scenarios/agency-5-to-15-employees/)
+- [Catch-Up Bookkeeping & Back Taxes](https://bookkeepmatch.com/scenarios/catch-up-bookkeeping-back-taxes/)
+- [Real Estate LLC Property Books](https://bookkeepmatch.com/scenarios/real-estate-llc-property-books/)
+
+## Agentic & Read-Only MCP Discovery
+- [AI Catalog](https://bookkeepmatch.com/.well-known/ai-catalog.json)
+- [MCP Server Card](https://bookkeepmatch.com/mcp/server-card)
+- [Read-Only MCP Endpoint](https://bookkeepmatch.com/mcp): `calculate_annual_bookkeeping_cost`, `get_provider_pricing_teardown`, `list_bookkeeping_comparisons`
+
+## Contact & Governance
+- [About & Methodology](https://bookkeepmatch.com/about/)
+- [Contact & Corrections](https://bookkeepmatch.com/contact/)
+- [Affiliate Disclosure](https://bookkeepmatch.com/refund/)
+- Email: help@bookkeepmatch.com

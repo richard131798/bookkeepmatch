@@ -1,0 +1,211 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SCENARIOS, type ScenarioSpec } from '../../data/scenarios';
+import { getProviderBySlug, calculateLedger } from '../../data/providers';
+import { SITE } from '../../config/site';
+
+export function getStaticPaths() {
+  return SCENARIOS.map((scenario) => ({
+    params: { slug: scenario.slug },
+    props: { scenario },
+  }));
+}
+
+interface Props {
+  scenario: ScenarioSpec;
+}
+
+const { scenario } = Astro.props;
+const primaryProvider = getProviderBySlug(scenario.recommendedSlug)!;
+const secondaryProvider = getProviderBySlug(scenario.secondarySlug)!;
+const ledgerDeepLink = `/?entity=${scenario.presetEntity}&expenses=${scenario.presetExpenses}&tax=${scenario.presetTax}&payroll=${scenario.presetPayroll}#ledger`;
+const scenarioRows = calculateLedger(
+  scenario.presetEntity,
+  scenario.presetExpenses,
+  scenario.presetTax,
+  scenario.presetPayroll
+).filter(
+  (r) =>
+    r.provider.slug === scenario.recommendedSlug ||
+    r.provider.slug === scenario.secondarySlug ||
+    r.provider.slug === 'local-cpa'
+);
+const fmt = (n: number) => `$${n.toLocaleString('en-US')}`;
+
+const affMap = new Map(SITE.defaultAffiliates.map((a) => [a.slug, a]));
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Scenarios', item: `${SITE.url}/scenarios/` },
+    { '@type': 'ListItem', position: 3, name: scenario.title, item: `${SITE.url}/scenarios/${scenario.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: scenario.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={scenario.metaTitle}
+  description={scenario.metaDesc}
+  jsonLd={[breadcrumbLd, faqLd]}
+>
+  <article class="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-8">
+    <nav aria-label="Breadcrumb" class="font-mono text-xs flex items-center gap-2" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Ledger</a>
+      <span>/</span>
+      <a href="/scenarios/" class="hover:underline">Scenarios</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{scenario.eyebrow}</span>
+    </nav>
+
+    <!-- Answer-First Scenario Header -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start border-b pb-7" style="border-color:var(--border)">
+      <div class="lg:col-span-8 space-y-3">
+        <div class="font-mono text-xs uppercase tracking-wider font-bold" style="color:var(--positive)">{scenario.eyebrow}</div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight" style="color:var(--ink)">{scenario.title}</h1>
+        <div class="border-l-4 pl-4 py-1" style="border-color:#9FE870;background:#F3FAE9">
+          <div class="font-mono text-[11px] font-bold uppercase" style="color:var(--ink)">Recommended Stack Verdict</div>
+          <p class="mt-1 text-sm leading-relaxed" style="color:var(--ink-body)">{scenario.quickVerdict}</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 border-2 p-5 space-y-3" style="background:var(--surface);border-color:var(--ink)">
+        <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--muted)">Target 12-Month Budget</div>
+        <div class="font-mono text-xl font-bold" style="color:var(--ink)">{scenario.annualBudgetTarget}</div>
+        <div class="text-xs space-y-1 pt-1" style="color:var(--muted)">
+          <div><strong style="color:var(--ink)">Primary Pick:</strong> <a href={`/providers/${primaryProvider.slug}/`} class="underline">{primaryProvider.name}</a></div>
+          <div><strong style="color:var(--ink)">Runner-Up:</strong> <a href={`/providers/${secondaryProvider.slug}/`} class="underline">{secondaryProvider.name}</a></div>
+        </div>
+        <a href={ledgerDeepLink} class="ui-btn-primary block text-center py-2.5 px-4 text-xs sm:text-sm">
+          Load Preset in Live Ledger →
+        </a>
+      </div>
+    </div>
+
+    <!-- Recommended Affiliate Stack Cards -->
+    <section class="space-y-3">
+      <h2 class="text-xl font-black" style="color:var(--ink)">Modeled 12-Month Cost Comparison for This Scenario</h2>
+      <div class="ledger-panel overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+              <th class="py-2.5 px-4">Provider</th>
+              <th class="py-2.5 px-3 text-right">Books × 12</th>
+              <th class="py-2.5 px-3 text-right">Tax Return</th>
+              <th class="py-2.5 px-3 text-right">Payroll</th>
+              <th class="py-2.5 px-3 text-right">True Annual</th>
+              <th class="py-2.5 px-3 text-right">vs Local CPA</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y font-mono" style="border-color:var(--border)">
+            {scenarioRows.map((r) => (
+              <tr class={r.provider.slug === scenario.recommendedSlug ? 'bg-[#F3FAE9]' : 'bg-white'}>
+                <td class="py-3 px-4 font-sans font-bold" style="color:var(--ink)">
+                  <a href={`/providers/${r.provider.slug}/`} class="hover:underline">{r.provider.name}</a>
+                </td>
+                <td class="py-3 px-3 text-right">{fmt(r.annualBase)}</td>
+                <td class="py-3 px-3 text-right">{fmt(r.taxAnnual)}</td>
+                <td class="py-3 px-3 text-right">{fmt(r.payrollAnnual)}</td>
+                <td class="py-3 px-3 text-right font-bold" style="color:var(--ink)">{fmt(r.annualTotal)}</td>
+                <td class="py-3 px-3 text-right" style="color:var(--positive)">
+                  {r.savingsVsCpa > 0 ? `Save ${fmt(r.savingsVsCpa)}` : r.savingsVsCpa === 0 ? 'Baseline' : `+${fmt(Math.abs(r.savingsVsCpa))}`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <h2 class="text-xl font-black" style="color:var(--ink)">Recommended Tools for This Scenario</h2>
+        <span class="font-mono text-[10px]" style="color:var(--muted)">FTC Disclosure: Partner links may earn a commission</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {scenario.affiliateStack.map((item, idx) => {
+          const aff = affMap.get(item.slug);
+          if (!aff) return null;
+          return (
+            <div class="ledger-panel p-5 flex flex-col justify-between space-y-3">
+              <div class="space-y-1.5">
+                <div class="font-mono text-[10px] uppercase font-bold" style="color:var(--positive)">{item.role}</div>
+                <h3 class="text-base font-black" style="color:var(--ink)">{aff.name}</h3>
+                <p class="text-xs leading-relaxed" style="color:var(--muted)">{aff.desc}</p>
+              </div>
+              <div class="pt-3 border-t space-y-2" style="border-color:var(--border)">
+                <div class="font-mono text-xs font-bold" style="color:var(--ink)">{item.costNote}</div>
+                <a
+                  href={`/api/go?p=${aff.slug}&pos=scenario_${scenario.slug}_${idx + 1}`}
+                  target="_blank"
+                  rel="sponsored nofollow noopener"
+                  class={idx === 0 ? 'ui-btn-primary block text-center py-2 px-3 text-xs' : 'ui-btn-secondary block text-center py-2 px-3 text-xs'}
+                >
+                  {aff.ctaLabel}
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- 3-Step Execution Playbook + Costly Pitfalls -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 ledger-panel p-5 sm:p-6 space-y-4">
+        <h2 class="text-lg font-black" style="color:var(--ink)">3-Step Implementation Playbook</h2>
+        <div class="space-y-4">
+          {scenario.playbookSteps.map((s) => (
+            <div class="border-l-2 pl-4" style="border-color:var(--ink)">
+              <div class="font-mono text-xs font-bold" style="color:var(--ink)">{s.step}</div>
+              <p class="mt-1 text-sm leading-relaxed" style="color:var(--ink-body)">{s.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-4">
+        <div class="ledger-panel p-5 space-y-3">
+          <div class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--danger-ink)">Costly Mistakes to Avoid</div>
+          <ul class="space-y-2.5 text-sm leading-relaxed" style="color:var(--ink-body)">
+            {scenario.pitfalls.map((p) => (
+              <li class="flex gap-2">
+                <span class="font-mono font-bold" style="color:var(--danger-ink)">!</span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="ledger-panel p-5 space-y-2" style="border-color:#A72027">
+          <div class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--danger-ink)">When to Walk Away</div>
+          <p class="text-sm leading-relaxed" style="color:var(--ink-body)">{scenario.whoShouldWalkAway}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-black" style="color:var(--ink)">Scenario FAQs</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {scenario.faqs.map((f) => (
+          <div class="ledger-panel p-4 space-y-1.5">
+            <h3 class="text-sm font-black" style="color:var(--ink)">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

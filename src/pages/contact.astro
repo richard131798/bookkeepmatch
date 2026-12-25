@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title="Contact & Rate Corrections | BookkeepMatch"
+  description="Report 2026 bookkeeping pricing updates, Form 1120-S tax add-on changes, or editorial corrections to the BookkeepMatch research desk."
+>
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-8">
+    <div class="border-b pb-5" style="border-color:var(--border)">
+      <div class="font-mono text-xs uppercase tracking-wider font-semibold" style="color:var(--positive)">Editorial &amp; Data Desk</div>
+      <h1 class="mt-2 text-3xl sm:text-4xl font-black tracking-tight" style="color:var(--ink)">Contact {SITE.name}</h1>
+      <p class="mt-3 text-sm sm:text-base leading-relaxed" style="color:var(--ink-body)">
+        US bookkeeping services revise monthly expense thresholds, QuickBooks Online bundle discounts, and Form 1120-S or Form 1065 tax preparation add-ons throughout the tax year. If you have a verified 2026 invoice or published rate card update for any of our 8 tracked providers, send it to our research desk so we can patch the public ledger within 48 hours.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="ledger-panel p-5 space-y-2">
+        <div class="font-mono text-xs font-bold uppercase" style="color:var(--ink)">Pricing Corrections &amp; Rate Audits</div>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">
+          Email <a href={`mailto:${SITE.email}`} class="font-mono font-semibold underline" style="color:var(--ink)">{SITE.email}</a> with the provider name, business entity type, and a link or redacted quote screenshot. We audit Xendoo ($395–$695/mo), QuickBooks Live ($399–$799/mo), Pilot ($599–$1,249/mo), Merritt ($285–$349/mo), doola ($300–$650/mo), Collective ($429–$649/mo), Bookkeeper360 ($399–$899/mo), and metro Local CPA benchmarks.
+        </p>
+      </div>
+      <div class="ledger-panel p-5 space-y-2">
+        <div class="font-mono text-xs font-bold uppercase" style="color:var(--ink)">Read-Only MCP &amp; Embed Support</div>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">
+          CPAs, fractional CFOs, and AI agents can query our live 2026 rate tables through our read-only <a href="/mcp/server-card" class="font-mono underline" style="color:var(--ink)">/mcp/server-card</a> endpoint or embed the interactive cost matcher on any client resource page using <code class="font-mono text-xs px-1 py-0.5 border" style="border-color:var(--border)">?embed=1</code>.
+        </p>
+      </div>
+    </div>
+
+    <div class="ledger-panel overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b font-mono text-[10px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="py-2.5 px-4">Request Type</th>
+            <th class="py-2.5 px-4">Target SLA</th>
+            <th class="py-2.5 px-4">Verification Requirement</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border)">
+          <tr>
+            <td class="py-3 px-4 font-bold" style="color:var(--ink)">Published Monthly Tier Update</td>
+            <td class="py-3 px-4 font-mono">24–48 hours</td>
+            <td class="py-3 px-4" style="color:var(--muted)">Official vendor pricing URL or current 2026 PDF rate sheet</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-bold" style="color:var(--ink)">Tax Prep Add-On Correction</td>
+            <td class="py-3 px-4 font-mono">48 hours</td>
+            <td class="py-3 px-4" style="color:var(--muted)">Redacted Schedule C, Form 1120-S, or Form 1065 engagement quote</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-bold" style="color:var(--ink)">New US Provider Nomination</td>
+            <td class="py-3 px-4 font-mono">7 business days</td>
+            <td class="py-3 px-4" style="color:var(--muted)">Transparent US pricing, clear QBO/Xero ownership terms, and tax scope</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ledger-panel p-5 space-y-2.5">
+      <h2 class="text-base font-black" style="color:var(--ink)">What to Include in a Correction Email</h2>
+      <ul class="space-y-1.5 text-sm leading-relaxed" style="color:var(--ink-body)">
+        <li>• Provider slug and exact monthly expense tier affected, such as under $20K/mo or $20K–$75K/mo.</li>
+        <li>• Whether the quoted price includes QuickBooks Online or Xero licensing fees ($35–$99/mo).</li>
+        <li>• Whether federal and state business tax returns are bundled or billed separately by an outside CPA.</li>
+      </ul>
+      <div class="pt-2">
+        <a href="/#ledger" class="ui-btn-primary inline-block px-4 py-2 text-xs">Return to Annual Cost Ledger →</a>
+      </div>
+    </div>
+
+    <div class="ledger-panel p-5 space-y-2.5">
+      <h2 class="text-base font-black" style="color:var(--ink)">Direct Links to Audited Rate Tables</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        Before sending a correction, review our published 2026 fee tables and side-by-side comparisons so you can reference the exact line item or expense band.
+      </p>
+      <div class="flex flex-wrap gap-4 font-mono text-xs font-bold pt-1">
+        <a href="/providers/" class="underline" style="color:var(--ink)">8 Provider Teardowns →</a>
+        <a href="/compare/" class="underline" style="color:var(--ink)">8 Head-to-Head Verdicts →</a>
+        <a href="/scenarios/" class="underline" style="color:var(--ink)">6 Buyer Playbooks →</a>
+        <a href="/about/" class="underline" style="color:var(--ink)">Methodology &amp; FTC Policy →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+<BaseLayout
+  title="About BookkeepMatch — 2026 Ledger Methodology"
+  description="How BookkeepMatch models true 12-month US small-business bookkeeping, tax prep, payroll, and software fees across 8 providers."
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-6">
+    <div class="border-b pb-5" style="border-color:var(--border)">
+      <div class="font-mono text-xs uppercase tracking-wider font-semibold" style="color:var(--positive)">Methodology & Editorial Policy</div>
+      <h1 class="mt-2 text-3xl sm:text-4xl font-black tracking-tight" style="color:var(--ink)">About {SITE.name}</h1>
+      <p class="mt-3 text-sm sm:text-base leading-relaxed" style="color:var(--ink-body)">
+        {SITE.name} is an independent US small-business bookkeeping cost ledger. We exist to expose the real 12-month all-in bill behind advertised monthly bookkeeping rates — including required QuickBooks Online licenses, year-end Form 1120-S and Form 1065 tax prep add-ons, W-2 payroll fees, and historical catch-up charges.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="ledger-panel p-5 space-y-2">
+        <div class="font-mono text-xs font-bold uppercase" style="color:var(--ink)">1. True Annual Math</div>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">
+          Every provider is modeled on identical 12-month inputs: monthly base multiplied by 12, plus mandatory software fees, plus realistic federal/state business tax prep for your entity type, plus Gusto or native payroll when W-2 staff are selected.
+        </p>
+      </div>
+      <div class="ledger-panel p-5 space-y-2">
+        <div class="font-mono text-xs font-bold uppercase" style="color:var(--ink)">2. Zero Software Lock-In Audit</div>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">
+          Following the Bench shutdown, we audit whether every vendor writes to a QuickBooks Online or Xero file you own, or locks your general ledger inside a proprietary portal.
+        </p>
+      </div>
+    </div>
+
+    <div class="ledger-panel p-5 space-y-2">
+      <div class="font-mono text-xs font-bold uppercase" style="color:var(--ink)">FTC Affiliate Disclosure</div>
+      <p class="text-sm leading-relaxed" style="color:var(--ink-body)">
+        Some outbound links on {SITE.name} are partner affiliate links, including Xendoo, Gusto, doola, airSlate, and Fiverr. Clicking a partner link may earn us a referral commission at zero additional cost to you. Partner status never alters our published fee math — non-affiliate services like Merritt Bookkeeping, Collective, Pilot, and QuickBooks Live rank #1 whenever their true annual cost wins your selected scenario.
+      </p>
+    </div>
+
+    <p class="text-sm" style="color:var(--muted)">
+      Spotted a 2026 rate card change? Send corrections to <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--ink)">{SITE.email}</a> or visit our <a href="/contact/" class="font-semibold underline" style="color:var(--ink)">Contact page</a>.
+    </p>
+  </section>
+</BaseLayout>
